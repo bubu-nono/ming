@@ -9,3 +9,17 @@ src/main/resources/application-local.properties
 .cache/
 server.log
 server.err.log
+# mingli-master 子目录的 git 元数据和无用文件
+mingli-master/hooks/
+mingli-master/info/
+mingli-master/logs/
+mingli-master/objects/
+mingli-master/refs/
+mingli-master/HEAD
+mingli-master/config
+mingli-master/description
+mingli-master/index
+mingli-master/packed-refs
+mingli-master/.gitignore
+mingli-master/README.md
+mingli-master/.DS_Store

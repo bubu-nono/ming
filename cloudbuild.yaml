@@ -1,0 +1,46 @@
+# Google Cloud Build 配置文件
+# 执行：gcloud builds submit --config cloudbuild.yaml .
+
+steps:
+  # 步骤 1: 构建 Maven 项目
+  - name: 'maven:3.9-eclipse-temurin-25'
+    id: 'build-java'
+    args: ['clean', 'package', '-DskipTests']
+    dir: '.'
+    timeout: '120s'
+
+  # 步骤 2: 构建 Docker 镜像并推送到 Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-docker'
+    args: [
+      'build',
+      '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:$COMMIT_SHA',
+      '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:latest',
+      '.'
+    ]
+    timeout: '300s'
+
+  # 步骤 3: 部署到 Cloud Run
+  - name: 'gcr.io/cloud-builders/gcloud'
+    id: 'deploy-cloudrun'
+    args: [
+      'run', 'deploy', 'ming-agent',
+      '--image', 'us-central1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:$COMMIT_SHA',
+      '--region', 'us-central1',
+      '--platform', 'managed',
+      '--allow-unauthenticated',
+      '--update-env-vars', 'DEEPSEEK_API_KEY=$_DEEPSEEK_API_KEY',
+      '--memory', '512Mi',
+      '--cpu', '1',
+      '--max-instances', '5',
+      '--min-instances', '0'
+    ]
+    timeout: '180s'
+
+# 替换变量（提交前设置）
+substitutions:
+  _DEEPSEEK_API_KEY: 'your-deepseek-api-key'
+
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:$COMMIT_SHA'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:latest'

@@ -2,11 +2,11 @@
 
 Java 25 + Spring Boot + Spring AI DeepSeek 的紫微斗数 AI Agent 示例。
 
-## 运行
+## 本地运行
 
 ```powershell
 $env:DEEPSEEK_API_KEY="你的 DeepSeek API Key"
-java -jar E:\work\ming\target\ming-agent-0.0.1-SNAPSHOT.jar
+java -jar target/ming-agent-0.0.1-SNAPSHOT.jar
 ```
 
 然后打开：
@@ -34,54 +34,107 @@ Content-Type: application/json
 }
 ```
 
-后端会先调用 `E:/work/mingli-master/scripts/calculate_chart.py` 排盘，再调用 DeepSeek 生成结构化 JSON，前端只用 JSON 渲染页面。
+后端会先调用 `mingli-master/scripts/calculate_chart.py` 排盘，再调用 DeepSeek 生成结构化 JSON，前端只用 JSON 渲染页面。
 
 ## 本地依赖
 
 Python 依赖安装在项目目录：
 
 ```text
-E:/work/ming/.python-packages
-```
-
-对应配置在 `src/main/resources/application.properties`：
-
-```properties
-ming.agent.python-path=${PYTHONPATH:E:/work/ming/.python-packages}
+./.python-packages
 ```
 
 ## 解读结果缓存
 
-为避免相同请求重复调用 DeepSeek API，服务内置本地持久化缓存，关键特性：
+为避免相同请求重复调用 DeepSeek API，服务内置本地持久化缓存：
 
-- **LRU 淘汰**：容量上限默认 `100` 条，超出后淘汰最久未访问的条目
-- **TTL 过期**：条目存活时长默认 `30 天`，过期后命中时自动移除并回源
-- **持久化**：全部条目以 JSON 形式写入 `ming.agent.cache-dir` 指定目录（默认 `E:/work/ming/.cache/reading-cache.json`），服务重启后自动加载未过期条目
-- **原子写入**：落盘采用“写临时文件 + 原子重命名”，避免写入过程中崩溃导致文件损坏
-- **损坏自愈**：启动时若缓存文件解析失败，自动备份为 `reading-cache.json.corrupt` 并重置为空缓存，不阻断启动
-- **失败不缓存**：排盘或 AI 调用失败时不写入缓存，避免污染
+- **LRU 淘汰**：容量上限默认 `100` 条
+- **TTL 过期**：条目存活时长默认 `30 天`
+- **持久化**：写入 `ming.agent.cache-dir` 指定目录，服务重启后自动加载未过期条目
 
 ### 配置项
 
 | 配置 | 默认值 | 说明 |
 |---|---|---|
 | `ming.agent.cache-max-size` | `100` | 缓存最大条目数 |
-| `ming.agent.cache-ttl` | `30d` | 缓存存活时长（Spring Boot Duration 格式，如 `24h`、`7d`、`P30D`） |
-| `ming.agent.cache-dir` | `E:/work/ming/.cache` | 缓存持久化目录 |
+| `ming.agent.cache-ttl` | `30d` | 缓存存活时长 |
+| `ming.agent.cache-dir` | `./.cache` | 缓存持久化目录 |
 
-### 缓存文件结构
+---
 
-```json
-{
-  "entries": [
-    {
-      "key":   { "dateType": "solar", "birthDate": "1991-8-15", "hourIndex": 1, "gender": "男", "leapMonth": false, "birthPlace": "北京", "palmDescription": "生命线清晰，智慧线略下弯" },
-      "value": { "chart": { ... }, "reading": { ... } },
-      "createdAt": "2026-06-25T05:36:45.523Z"
-    }
-  ]
-}
+## 部署到 Google Cloud
+
+### 前提条件
+
+1. 安装 [Google Cloud SDK](https://cloud.google.com/sdk/docs/install)
+2. 登录：`gcloud auth login`
+3. 设置项目：`gcloud config set project YOUR_PROJECT_ID`
+
+### 步骤 1：创建 Artifact Registry 仓库
+
+```bash
+gcloud artifacts repositories create ming-agent-repo \
+  --repository-format=docker \
+  --location=us-central1 \
+  --description="Ming Agent Docker images"
 ```
 
-> 注意：TTL 仅控制条目“逻辑过期”，是否真正回源取决于命中时的惰性清理。
-> 若需彻底清空缓存，停止服务后删除 `cache-dir` 目录下的 `reading-cache.json` 即可。
+### 步骤 2：配置 Cloud Run 环境变量
+
+编辑 `cloudbuild.yaml`，替换 `_DEEPSEEK_API_KEY` 为你的密钥：
+
+```yaml
+substitutions:
+  _DEEPSEEK_API_KEY: 'your-deepseek-api-key'
+```
+
+### 步骤 3：执行构建与部署
+
+```bash
+gcloud builds submit --config cloudbuild.yaml .
+```
+
+### 步骤 4：验证部署
+
+部署完成后会输出服务 URL，测试：
+
+```bash
+curl -X POST https://ming-agent-xxxx-uc.a.run.app/api/agent/reading \
+  -H "Content-Type: application/json" \
+  -d '{"dateType":"solar","birthDate":"1991-8-15","hourIndex":1,"gender":"男","leapMonth":false,"birthPlace":"北京","palmDescription":""}'
+```
+
+### 环境变量说明
+
+| 环境变量 | 默认值 | 说明 |
+|---|---|---|
+| `DEEPSEEK_API_KEY` | （必填） | DeepSeek API Key |
+| `PORT` | `8080` | Cloud Run 服务端口 |
+| `MING_AGENT_SKILL_PATH` | `./mingli-master` | skill 资料目录 |
+| `MING_AGENT_PYTHON_COMMAND` | `python3` | Python 解释器命令 |
+| `MING_AGENT_CACHE_MAX_SIZE` | `100` | 缓存最大条目数 |
+| `MING_AGENT_CACHE_TTL` | `30d` | 缓存存活时长 |
+| `MING_AGENT_CACHE_DIR` | `./.cache` | 缓存持久化目录 |
+
+### 手动构建镜像（可选）
+
+```bash
+# 构建
+docker build -t ming-agent .
+
+# 运行（本地测试）
+docker run -p 8080:8080 \
+  -e DEEPSEEK_API_KEY="your-api-key" \
+  ming-agent
+
+# 推送
+docker tag ming-agent us-central1-docker.pkg.dev/YOUR_PROJECT_ID/ming-agent-repo/ming-agent:latest
+docker push us-central1-docker.pkg.dev/YOUR_PROJECT_ID/ming-agent-repo/ming-agent:latest
+```
+
+### 注意事项
+
+1. **Python 脚本依赖**：`mingli-master` 目录会被打包进 Docker 镜像
+2. **缓存持久化**：Cloud Run 实例重启时 `.cache` 目录会丢失，如需跨实例共享缓存，考虑使用 Cloud Storage
+3. **扩缩容**：设置 `--min-instances=0` 可实现零冷启动（按需付费），`--max-instances=5` 限制最大并发
+4. **安全**：API Key 通过 Cloud Run 环境变量管理，不在代码中硬编码

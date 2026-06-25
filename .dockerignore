@@ -1,0 +1,11 @@
+.git/
+.github/
+.idea/
+.vscode/
+target/
+.m2/
+.python-packages/
+.cache/
+server.log
+server.err.log
+*.iml
