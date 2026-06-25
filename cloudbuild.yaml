@@ -14,8 +14,8 @@ steps:
     id: 'build-docker'
     args: [
       'build',
-      '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:$COMMIT_SHA',
-      '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:latest',
+      '-t', 'asia-east1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:$COMMIT_SHA',
+      '-t', 'asia-east1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:latest',
       '.'
     ]
     timeout: '300s'
@@ -25,8 +25,8 @@ steps:
     id: 'deploy-cloudrun'
     args: [
       'run', 'deploy', 'ming-agent',
-      '--image', 'us-central1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:$COMMIT_SHA',
-      '--region', 'us-central1',
+      '--image', 'asia-east1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:$COMMIT_SHA',
+      '--region', 'asia-east1',
       '--platform', 'managed',
       '--allow-unauthenticated',
       '--update-env-vars', 'DEEPSEEK_API_KEY=$_DEEPSEEK_API_KEY',
@@ -42,5 +42,5 @@ substitutions:
   _DEEPSEEK_API_KEY: 'your-deepseek-api-key'
 
 images:
-  - 'us-central1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:$COMMIT_SHA'
-  - 'us-central1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:latest'
+  - 'asia-east1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:$COMMIT_SHA'
+  - 'asia-east1-docker.pkg.dev/$PROJECT_ID/ming-agent-repo/ming-agent:latest'
