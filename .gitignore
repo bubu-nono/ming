@@ -1,0 +1,11 @@
+target/
+.m2/
+.python-packages/
+.idea/
+.vscode/
+*.iml
+src/main/resources/application-local.properties
+# 运行时缓存与日志
+.cache/
+server.log
+server.err.log

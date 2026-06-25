@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>命盘 AI Agent</title>
+  <style>
+    :root {
+      --gold: #c8a96e;
+      --gold-soft: #e8c97e;
+      --crimson: #9b2335;
+      --teal: #3b7a85;
+      --ink: #090a0f;
+      --panel: #12131b;
+      --panel-soft: #1b1d29;
+      --line: rgba(200,169,110,.18);
+      --text: #f2ebd9;
+      --muted: #b8aa90;
+      --good: #7ccc60;
+      --warn: #ff9060;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 12%, rgba(155,35,53,.18), transparent 32rem),
+        radial-gradient(circle at 84% 8%, rgba(59,122,133,.18), transparent 30rem),
+        var(--ink);
+      color: var(--text);
+      font-family: Georgia, "Noto Serif SC", "Microsoft YaHei", serif;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 64px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--gold);
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.05;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      letter-spacing: 4px;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    .status {
+      min-width: 210px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      background: rgba(18,19,27,.7);
+      padding: 12px 14px;
+      text-align: right;
+      font-size: 13px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(18,19,27,.88);
+      border: 1px solid var(--line);
+      padding: 22px;
+    }
+
+    .form {
+      position: sticky;
+      top: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      color: var(--text);
+      background: #0d0e15;
+      border: 1px solid rgba(200,169,110,.22);
+      padding: 11px 12px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .checkline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      margin: -2px 0 18px;
+    }
+
+    .checkline input {
+      width: 16px;
+      height: 16px;
+    }
+
+    .button {
+      width: 100%;
+      border: 1px solid rgba(232,201,126,.45);
+      background: linear-gradient(135deg, rgba(155,35,53,.9), rgba(59,122,133,.85));
+      color: #fff;
+      padding: 13px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .button:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    .section-title {
+      color: var(--gold);
+      letter-spacing: 5px;
+      font-size: 12px;
+      margin: 0 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--line);
+    }
+
+    .info-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+
+    .info-cell {
+      padding: 15px 12px;
+      background: rgba(18,19,27,.9);
+      border-right: 1px solid var(--line);
+      text-align: center;
+      min-width: 0;
+    }
+
+    .info-cell:last-child { border-right: 0; }
+    .info-label { color: var(--muted); font-size: 10px; letter-spacing: 2px; margin-bottom: 7px; }
+    .info-value { color: var(--gold); font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+
+    .palace-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(200,169,110,.14);
+      border: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+
+    .palace {
+      min-height: 118px;
+      background: var(--panel);
+      padding: 13px 12px;
+      position: relative;
+    }
+
+    .palace.ming { background: rgba(155,35,53,.18); }
+    .palace-body { position: absolute; right: 10px; bottom: 10px; color: #89aef5; font-size: 11px; }
+    .palace-name { color: var(--muted); opacity: .78; font-size: 11px; letter-spacing: 2px; margin-bottom: 8px; }
+    .palace-branch { position: absolute; right: 10px; top: 10px; color: var(--gold); opacity: .55; font-size: 12px; }
+    .stars { display: grid; gap: 5px; padding-right: 22px; }
+    .star-main { color: var(--gold-soft); font-weight: 700; font-size: 14px; }
+    .star-minor { color: var(--text); font-size: 12px; opacity: .72; }
+    .star-empty { color: var(--muted); opacity: .45; font-style: italic; font-size: 12px; }
+
+    .reading-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(18,19,27,.92);
+      border: 1px solid rgba(200,169,110,.12);
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .card.full { grid-column: 1 / -1; }
+    .card.highlight { border-color: rgba(155,35,53,.55); background: rgba(155,35,53,.08); }
+    .card.teal { border-color: rgba(59,122,133,.58); background: rgba(59,122,133,.08); }
+    .card-title { color: var(--gold); letter-spacing: 3px; font-size: 12px; margin-bottom: 12px; }
+    .badge { color: var(--gold-soft); font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+    .keywords { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .keyword { border: 1px solid rgba(200,169,110,.24); color: var(--muted); padding: 4px 8px; font-size: 12px; }
+    .body-text { color: var(--muted); line-height: 1.95; white-space: pre-line; font-size: 14px; }
+
+    .prob {
+      display: grid;
+      grid-template-columns: 90px 1fr 42px;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .track { height: 4px; background: rgba(200,169,110,.12); }
+    .fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--gold)); }
+    .pct { color: var(--gold); text-align: right; }
+
+    .hand-grid, .question-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .small-card {
+      background: rgba(0,0,0,.2);
+      border: 1px solid rgba(200,169,110,.1);
+      padding: 16px;
+    }
+
+    .small-title { color: var(--gold); font-size: 13px; letter-spacing: 2px; margin-bottom: 8px; }
+    .small-body { color: var(--muted); line-height: 1.8; font-size: 13px; white-space: pre-line; }
+    .tag { display: inline-block; margin-top: 10px; padding: 3px 8px; font-size: 11px; }
+    .tag.match { color: var(--good); border: 1px solid rgba(124,204,96,.35); }
+    .tag.conflict { color: var(--warn); border: 1px solid rgba(255,144,96,.35); }
+
+    .empty {
+      min-height: 500px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.9;
+    }
+
+    .error {
+      border-color: rgba(255,144,96,.5);
+      color: var(--warn);
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .form { position: static; }
+      .info-bar { grid-template-columns: repeat(2, 1fr); }
+      .palace-grid { grid-template-columns: repeat(3, 1fr); }
+      .reading-grid, .hand-grid, .question-grid { grid-template-columns: 1fr; }
+      .topbar { display: block; }
+      .status { margin-top: 16px; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div>
+      <h1>命盘 AI Agent</h1>
+      <div class="subtitle">紫微三合 × 中州派 × JSON 渲染</div>
+    </div>
+    <div id="status" class="status">等待输入</div>
+  </header>
+
+  <div class="layout">
+    <form id="readingForm" class="panel form">
+      <div class="row">
+        <div class="field">
+          <label for="dateType">历法</label>
+          <select id="dateType" name="dateType">
+            <option value="solar">公历</option>
+            <option value="lunar">农历</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gender">性别</label>
+          <select id="gender" name="gender">
+            <option value="男">男</option>
+            <option value="女">女</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="birthDate">出生日期</label>
+        <input id="birthDate" name="birthDate" value="1991-8-15" placeholder="YYYY-M-D" required>
+      </div>
+
+      <div class="field">
+        <label for="hourIndex">出生时辰</label>
+        <select id="hourIndex" name="hourIndex">
+          <option value="0">早子时 23:00-00:00</option>
+          <option value="1">丑时 01:00-03:00</option>
+          <option value="2">寅时 03:00-05:00</option>
+          <option value="3">卯时 05:00-07:00</option>
+          <option value="4">辰时 07:00-09:00</option>
+          <option value="5">巳时 09:00-11:00</option>
+          <option value="6">午时 11:00-13:00</option>
+          <option value="7">未时 13:00-15:00</option>
+          <option value="8">申时 15:00-17:00</option>
+          <option value="9">酉时 17:00-19:00</option>
+          <option value="10">戌时 19:00-21:00</option>
+          <option value="11">亥时 21:00-23:00</option>
+          <option value="12">晚子时 23:00-00:00</option>
+        </select>
+      </div>
+
+      <label class="checkline">
+        <input id="leapMonth" name="leapMonth" type="checkbox">
+        农历闰月
+      </label>
+
+      <div class="field">
+        <label for="birthPlace">出生地</label>
+        <input id="birthPlace" name="birthPlace" placeholder="可选">
+      </div>
+
+      <div class="field">
+        <label for="palmDescription">手相描述</label>
+        <textarea id="palmDescription" name="palmDescription" placeholder="可选，例如生命线、智慧线、感情线特征"></textarea>
+      </div>
+
+      <button id="submitButton" class="button" type="submit">生成解读</button>
+    </form>
+
+    <section id="result" class="panel empty">
+      输入信息后生成 JSON 解读，页面会用返回数据填充命盘和卡片。
+    </section>
+  </div>
+</main>
+
+<script>
+  const form = document.querySelector("#readingForm");
+  const result = document.querySelector("#result");
+  const statusEl = document.querySelector("#status");
+  const button = document.querySelector("#submitButton");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    statusEl.textContent = "排盘与解读中";
+    result.className = "panel empty";
+    result.textContent = "正在调用本地 skill 和 DeepSeek...";
+
+    const formData = new FormData(form);
+    const payload = {
+      dateType: formData.get("dateType"),
+      birthDate: formData.get("birthDate"),
+      hourIndex: Number(formData.get("hourIndex")),
+      gender: formData.get("gender"),
+      leapMonth: formData.get("leapMonth") === "on",
+      birthPlace: formData.get("birthPlace"),
+      palmDescription: formData.get("palmDescription")
+    };
+
+    try {
+      const response = await fetch("/api/agent/reading", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+      const data = await response.json();
+      render(data);
+      statusEl.textContent = "已生成";
+    } catch (error) {
+      result.className = "panel empty error";
+      result.textContent = error.message || "生成失败";
+      statusEl.textContent = "生成失败";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  function render(data) {
+    const chart = data.chart || {};
+    const reading = data.reading || {};
+    result.className = "panel";
+    result.innerHTML = "";
+
+    result.append(
+      sectionTitle("基础盘面"),
+      infoBar(chart, reading),
+      palaceGrid(chart, reading),
+      sectionTitle("命盘解读"),
+      readingCards(reading)
+    );
+
+    if (reading.hand_reading?.items?.length) {
+      result.append(sectionTitle("手相互证"), handSection(reading.hand_reading.items));
+    }
+
+    if (reading.calibration_questions?.length) {
+      result.append(sectionTitle("校准问答"), questionSection(reading.calibration_questions));
+    }
+  }
+
+  function sectionTitle(text) {
+    const el = document.createElement("h2");
+    el.className = "section-title";
+    el.textContent = text;
+    return el;
+  }
+
+  function infoBar(chart, reading) {
+    const soul = findTaggedPalace(chart, "命宫");
+    const cells = [
+      ["五 行 局", chart.five_elements],
+      ["命 宫", `${chart.soul_palace_branch || "-"}宫`],
+      ["命 主 星", (soul?.major_stars || []).join(" · ") || "空宫"],
+      ["当 前 大 限", reading.current_decadal_display || "-"]
+    ];
+    const box = document.createElement("div");
+    box.className = "info-bar";
+    cells.forEach(([label, value]) => {
+      const cell = document.createElement("div");
+      cell.className = "info-cell";
+      cell.innerHTML = `<div class="info-label"></div><div class="info-value"></div>`;
+      cell.querySelector(".info-label").textContent = label;
+      cell.querySelector(".info-value").textContent = value || "-";
+      box.appendChild(cell);
+    });
+    return box;
+  }
+
+  function palaceGrid(chart) {
+    const grid = document.createElement("div");
+    grid.className = "palace-grid";
+    (chart.palaces || []).forEach((palace) => {
+      const el = document.createElement("article");
+      el.className = `palace ${palace.tags?.includes("命宫") ? "ming" : ""}`;
+
+      const name = document.createElement("div");
+      name.className = "palace-name";
+      name.textContent = palace.name || "-";
+      const branch = document.createElement("div");
+      branch.className = "palace-branch";
+      branch.textContent = palace.dizhi || palace.earthly_branch || "";
+      const stars = document.createElement("div");
+      stars.className = "stars";
+
+      if (palace.major_stars?.length) {
+        palace.major_stars.forEach(star => stars.append(starEl(star, "star-main")));
+      } else {
+        stars.append(starEl("空宫", "star-empty"));
+      }
+      (palace.minor_stars || []).slice(0, 3).forEach(star => stars.append(starEl(star, "star-minor")));
+
+      el.append(name, branch, stars);
+      if (palace.tags?.includes("身宫")) {
+        const body = document.createElement("div");
+        body.className = "palace-body";
+        body.textContent = "身宫";
+        el.appendChild(body);
+      }
+      grid.appendChild(el);
+    });
+    return grid;
+  }
+
+  function starEl(text, className) {
+    const el = document.createElement("div");
+    el.className = className;
+    el.textContent = text;
+    return el;
+  }
+
+  function readingCards(reading) {
+    const grid = document.createElement("div");
+    grid.className = "reading-grid";
+    (reading.cards || []).forEach(card => {
+      const el = document.createElement("article");
+      const variant = card.variant === "teal" ? "teal" : card.variant === "highlight" ? "highlight" : "";
+      el.className = `card ${card.full ? "full" : ""} ${variant}`;
+
+      el.append(textDiv("card-title", card.title), textDiv("badge", card.badge));
+      if (card.keywords?.length) {
+        const keywords = document.createElement("div");
+        keywords.className = "keywords";
+        card.keywords.forEach(item => keywords.append(textDiv("keyword", item)));
+        el.appendChild(keywords);
+      }
+      el.append(textDiv("body-text", card.body_text || card.body || ""));
+      (card.probabilities || []).forEach(prob => el.append(probability(prob)));
+      grid.appendChild(el);
+    });
+    return grid;
+  }
+
+  function probability(prob) {
+    const row = document.createElement("div");
+    const pct = Math.max(0, Math.min(100, Number(prob.pct || 0)));
+    row.className = "prob";
+    row.innerHTML = `<div></div><div class="track"><div class="fill"></div></div><div class="pct"></div>`;
+    row.children[0].textContent = prob.label || "";
+    row.querySelector(".fill").style.width = `${pct}%`;
+    row.querySelector(".pct").textContent = `${pct}%`;
+    return row;
+  }
+
+  function handSection(items) {
+    const grid = document.createElement("div");
+    grid.className = "hand-grid";
+    items.forEach(item => {
+      const el = document.createElement("article");
+      el.className = "small-card";
+      el.append(textDiv("small-title", item.title), textDiv("small-body", item.body_text || item.body || ""));
+      if (item.status_text) {
+        const tag = textDiv(`tag ${item.status === "conflict" ? "conflict" : "match"}`, item.status_text);
+        el.appendChild(tag);
+      }
+      if (item.resolution) {
+        el.append(textDiv("small-body", item.resolution));
+      }
+      grid.appendChild(el);
+    });
+    return grid;
+  }
+
+  function questionSection(items) {
+    const grid = document.createElement("div");
+    grid.className = "question-grid";
+    items.forEach((item, index) => {
+      const el = document.createElement("article");
+      el.className = "small-card";
+      el.append(textDiv("small-title", `${index + 1}. ${item.text}`), textDiv("small-body", item.hint || ""));
+      grid.appendChild(el);
+    });
+    return grid;
+  }
+
+  function textDiv(className, text) {
+    const el = document.createElement("div");
+    el.className = className;
+    el.textContent = text || "";
+    return el;
+  }
+
+  function findTaggedPalace(chart, tag) {
+    return (chart.palaces || []).find(palace => palace.tags?.includes(tag));
+  }
+</script>
+</body>
+</html>
