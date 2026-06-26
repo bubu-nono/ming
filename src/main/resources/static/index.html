@@ -723,8 +723,16 @@
 
   /**
    * 根据已启用的线渲染下拉选择框
+   * 渲染前保存已有选择的值，渲染后恢复，避免新增线时重置之前的选择
    */
   function renderPalmLineFields() {
+    // 保存当前已有的选择值
+    const savedValues = {};
+    Array.from(activePalmLines).forEach(lineKey => {
+      const sel = document.getElementById(`palm_${lineKey}`);
+      if (sel) savedValues[lineKey] = sel.value;
+    });
+
     palmLineFields.innerHTML = "";
     Array.from(activePalmLines).forEach(lineKey => {
       const conf = palmLineOptions[lineKey];
@@ -740,6 +748,10 @@
         o.textContent = opt.label;
         sel.appendChild(o);
       });
+      // 恢复之前的选择值
+      if (savedValues[lineKey] !== undefined) {
+        sel.value = savedValues[lineKey];
+      }
       wrapper.appendChild(sel);
       palmLineFields.appendChild(wrapper);
     });
@@ -985,7 +997,7 @@
       saveToHistory(payload, data);
     } catch (error) {
       result.className = "panel empty error";
-      result.innerHTML = '<div class="bagua-wrap"><div class="bagua"></div><div class="bagua-hint" style="color:var(--warn)">' + (error.message || "生成失败") + '</div></div>';
+      result.innerHTML = '<div class="bagua-wrap"><div class="bagua"></div><div class="bagua-hint" style="color:var(--warn)">系统繁忙，请重试。</div></div>';
       statusEl.textContent = "生成失败";
     } finally {
       button.disabled = false;
