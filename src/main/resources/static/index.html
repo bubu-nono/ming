@@ -115,6 +115,11 @@
       outline: none;
     }
 
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.7) sepia(1) saturate(3) hue-rotate(350deg);
+      cursor: pointer;
+    }
+
     textarea {
       min-height: 92px;
       resize: vertical;
@@ -287,6 +292,217 @@
       color: var(--warn);
     }
 
+    .bagua {
+      width: 280px;
+      height: 280px;
+      position: relative;
+      animation: rotateBagua 25s linear infinite;
+    }
+
+    .bagua-taiji {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 120px;
+      height: 120px;
+      margin-left: -60px;
+      margin-top: -60px;
+      border-radius: 50%;
+      background: linear-gradient(to right, #fff 50%, #1a1a1a 50%);
+      box-shadow: 0 0 30px rgba(200,169,110,.2);
+      animation: rotateBagua 25s linear infinite reverse;
+    }
+
+    .bagua-taiji::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 60px;
+      height: 60px;
+      margin-left: -30px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .bagua-taiji::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 60px;
+      height: 60px;
+      margin-left: -30px;
+      border-radius: 50%;
+      background: #1a1a1a;
+    }
+
+    .bagua-taiji-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    .bagua-taiji-dot.yang {
+      background: #1a1a1a;
+      left: 50%;
+      top: 23px;
+      margin-left: -7px;
+    }
+
+    .bagua-taiji-dot.yin {
+      background: #fff;
+      left: 50%;
+      bottom: 23px;
+      margin-left: -7px;
+    }
+
+    .bagua-symbol {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: 42px;
+      color: var(--gold-soft);
+      text-shadow: 0 0 12px rgba(200,169,110,.5);
+      transform-origin: 0 0;
+      line-height: 1;
+    }
+
+    .bagua-symbol span {
+      display: inline-block;
+      transform: translate(-50%, -50%);
+    }
+
+    @keyframes rotateBagua {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .bagua-hint {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 2px;
+    }
+
+    .bagua-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 500px;
+    }
+
+    .palm-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .palm-toggle {
+      padding: 6px 10px;
+      font-size: 12px;
+      border: 1px solid rgba(200,169,110,.22);
+      background: #0d0e15;
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .palm-toggle.active {
+      background: rgba(200,169,110,.18);
+      color: var(--gold-soft);
+      border-color: rgba(200,169,110,.5);
+    }
+
+    .palm-line-field {
+      margin-bottom: 10px;
+    }
+
+    .palm-line-field label {
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .palm-line-field select {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .history-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .history-count {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .history-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      background: transparent;
+      border: 1px solid rgba(200,169,110,.22);
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+
+    .history-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .history-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      background: #0d0e15;
+      margin-bottom: 14px;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-item:last-child { border-bottom: 0; }
+    .history-item:hover { background: rgba(200,169,110,.06); }
+    .history-item-info { min-width: 0; }
+    .history-item-title {
+      color: var(--text);
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-item-date {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .history-item-del {
+      color: var(--muted);
+      font-size: 16px;
+      padding: 0 4px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .history-item:hover .history-item-del { opacity: 1; }
+    .history-item-del:hover { color: var(--warn); }
+
     @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }
       .form { position: static; }
@@ -303,7 +519,7 @@
   <header class="topbar">
     <div>
       <h1>命盘 AI Agent</h1>
-      <div class="subtitle">紫微三合 × 中州派 × JSON 渲染</div>
+      <div class="subtitle">紫微三合 × 中州派 × 手相互证</div>
     </div>
     <div id="status" class="status">等待输入</div>
   </header>
@@ -329,7 +545,7 @@
 
       <div class="field">
         <label for="birthDate">出生日期</label>
-        <input id="birthDate" name="birthDate" value="1991-8-15" placeholder="YYYY-M-D" required>
+        <input id="birthDate" name="birthDate" type="date" value="1991-08-15" required>
       </div>
 
       <div class="field">
@@ -362,33 +578,386 @@
       </div>
 
       <div class="field">
-        <label for="palmDescription">手相描述</label>
-        <textarea id="palmDescription" name="palmDescription" placeholder="可选，例如生命线、智慧线、感情线特征"></textarea>
+        <label>手相描述</label>
+        <div class="palm-toggles">
+          <button type="button" class="palm-toggle" data-line="life">生命线</button>
+          <button type="button" class="palm-toggle" data-line="wisdom">智慧线</button>
+          <button type="button" class="palm-toggle" data-line="heart">感情线</button>
+          <button type="button" class="palm-toggle" data-line="fate">事业线</button>
+        </div>
+        <div id="palmLineFields"></div>
       </div>
+
+      <div class="history-bar">
+        <span class="history-count" id="historyCount">0 条记录</span>
+        <button type="button" class="history-btn" id="historyToggle">查看记录</button>
+      </div>
+      <div id="historyList" class="history-list" style="display:none;"></div>
 
       <button id="submitButton" class="button" type="submit">生成解读</button>
     </form>
 
     <section id="result" class="panel empty">
-      输入信息后生成 JSON 解读，页面会用返回数据填充命盘和卡片。
+      <div class="bagua-wrap">
+        <div class="bagua" aria-label="八卦占位图">
+          <div class="bagua-taiji">
+            <div class="bagua-taiji-dot yang"></div>
+            <div class="bagua-taiji-dot yin"></div>
+          </div>
+          <div class="bagua-symbol" style="transform: rotate(0deg) translateY(-120px)"><span>☰</span></div>
+          <div class="bagua-symbol" style="transform: rotate(45deg) translateY(-120px)"><span>☱</span></div>
+          <div class="bagua-symbol" style="transform: rotate(90deg) translateY(-120px)"><span>☲</span></div>
+          <div class="bagua-symbol" style="transform: rotate(135deg) translateY(-120px)"><span>☳</span></div>
+          <div class="bagua-symbol" style="transform: rotate(180deg) translateY(-120px)"><span>☴</span></div>
+          <div class="bagua-symbol" style="transform: rotate(225deg) translateY(-120px)"><span>☵</span></div>
+          <div class="bagua-symbol" style="transform: rotate(270deg) translateY(-120px)"><span>☶</span></div>
+          <div class="bagua-symbol" style="transform: rotate(315deg) translateY(-120px)"><span>☷</span></div>
+        </div>
+        <div class="bagua-hint">输入信息后点击生成解读，查看命盘与手相互证</div>
+      </div>
     </section>
   </div>
 </main>
 
 <script>
+  /**
+   * 手相各线的可选特征
+   * key 为英文标识，value 为展示文本和发送给后端的描述
+   */
+  const palmLineOptions = {
+    life: {
+      label: "生命线",
+      options: [
+        { value: "", label: "— 不选择 —" },
+        { value: "清晰深长", label: "清晰深长" },
+        { value: "短而浅淡", label: "短而浅淡" },
+        { value: "末端分叉", label: "末端分叉" },
+        { value: "中途断裂", label: "中途断裂" },
+        { value: "弧度大", label: "弧度大（包过金星丘）" },
+        { value: "弧度小", label: "弧度小（靠近拇指）" },
+        { value: "锁链状", label: "锁链状" },
+        { value: "岛纹", label: "有岛纹" }
+      ]
+    },
+    wisdom: {
+      label: "智慧线",
+      options: [
+        { value: "", label: "— 不选择 —" },
+        { value: "平直", label: "平直（理性务实）" },
+        { value: "略向下弯", label: "略向下弯（感性直觉）" },
+        { value: "末端上扬", label: "末端上扬（精明现实）" },
+        { value: "断裂", label: "断裂" },
+        { value: "分叉", label: "末端分叉" },
+        { value: "岛纹", label: "有岛纹" },
+        { value: "与生命线同源", label: "与生命线同源（起点相连）" },
+        { value: "与生命线分开", label: "与生命线分开（起点独立）" }
+      ]
+    },
+    heart: {
+      label: "感情线",
+      options: [
+        { value: "", label: "— 不选择 —" },
+        { value: "长而清晰", label: "长而清晰" },
+        { value: "短而浅", label: "短而浅" },
+        { value: "锁链状", label: "锁链状（感情丰富）" },
+        { value: "断裂", label: "断裂" },
+        { value: "分叉", label: "末端分叉" },
+        { value: "岛纹", label: "有岛纹" },
+        { value: "向上弯", label: "向上弯曲（理想主义）" },
+        { value: "平直", label: "平直（理性内敛）" }
+      ]
+    },
+    fate: {
+      label: "事业线",
+      options: [
+        { value: "", label: "— 不选择 —" },
+        { value: "清晰笔直", label: "清晰笔直（事业稳定）" },
+        { value: "浅淡不明显", label: "浅淡不明显" },
+        { value: "没有事业线", label: "没有事业线" },
+        { value: "从掌心开始", label: "从掌心开始（中年起步）" },
+        { value: "从生命线开始", label: "从生命线开始（白手起家）" },
+        { value: "分叉", label: "末端分叉" },
+        { value: "岛纹", label: "有岛纹（事业波折）" },
+        { value: "断续", label: "断续（多份工作）" }
+      ]
+    }
+  };
+
   const form = document.querySelector("#readingForm");
   const result = document.querySelector("#result");
   const statusEl = document.querySelector("#status");
   const button = document.querySelector("#submitButton");
+  const palmLineFields = document.querySelector("#palmLineFields");
+  const historyList = document.querySelector("#historyList");
+  const historyToggle = document.querySelector("#historyToggle");
+  const historyCount = document.querySelector("#historyCount");
+
+  const STORAGE_KEY_FORM = "ming_agent_form";
+  const STORAGE_KEY_RESULT = "ming_agent_last_result";
+  const STORAGE_KEY_HISTORY = "ming_agent_history";
+  const HISTORY_MAX = 20;
+
+  /**
+   * 已启用的手相线（用于控制显示哪些下拉框）
+   */
+  let activePalmLines = new Set();
+
+  /**
+   * 初始化手相选择器
+   */
+  function initPalmSelector() {
+    document.querySelectorAll(".palm-toggle").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const line = btn.dataset.line;
+        if (activePalmLines.has(line)) {
+          activePalmLines.delete(line);
+          btn.classList.remove("active");
+        } else {
+          activePalmLines.add(line);
+          btn.classList.add("active");
+        }
+        renderPalmLineFields();
+      });
+    });
+  }
+
+  /**
+   * 根据已启用的线渲染下拉选择框
+   */
+  function renderPalmLineFields() {
+    palmLineFields.innerHTML = "";
+    Array.from(activePalmLines).forEach(lineKey => {
+      const conf = palmLineOptions[lineKey];
+      const wrapper = document.createElement("div");
+      wrapper.className = "palm-line-field";
+      wrapper.innerHTML = `<label for="palm_${lineKey}">${conf.label}特征</label>`;
+      const sel = document.createElement("select");
+      sel.id = `palm_${lineKey}`;
+      sel.dataset.line = lineKey;
+      conf.options.forEach(opt => {
+        const o = document.createElement("option");
+        o.value = opt.value;
+        o.textContent = opt.label;
+        sel.appendChild(o);
+      });
+      wrapper.appendChild(sel);
+      palmLineFields.appendChild(wrapper);
+    });
+  }
+
+  /**
+   * 根据手相选择拼接描述文本
+   * @returns {string} 拼接后的手相描述
+   */
+  function buildPalmDescription() {
+    const parts = [];
+    Array.from(activePalmLines).forEach(lineKey => {
+      const sel = document.getElementById(`palm_${lineKey}`);
+      if (sel && sel.value) {
+        const label = palmLineOptions[lineKey].label;
+        parts.push(`${label}${sel.value}`);
+      }
+    });
+    return parts.join("，");
+  }
+
+  /**
+   * 保存表单数据到 localStorage
+   */
+  function saveFormData() {
+    const formData = new FormData(form);
+    const data = {
+      dateType: formData.get("dateType"),
+      birthDate: formData.get("birthDate"),
+      hourIndex: formData.get("hourIndex"),
+      gender: formData.get("gender"),
+      leapMonth: formData.get("leapMonth") === "on",
+      birthPlace: formData.get("birthPlace"),
+      activePalmLines: Array.from(activePalmLines)
+    };
+    const palmValues = {};
+    Array.from(activePalmLines).forEach(lineKey => {
+      const sel = document.getElementById(`palm_${lineKey}`);
+      if (sel) palmValues[lineKey] = sel.value;
+    });
+    data.palmValues = palmValues;
+    localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(data));
+  }
+
+  /**
+   * 从 localStorage 恢复表单数据
+   */
+  function restoreFormData() {
+    const raw = localStorage.getItem(STORAGE_KEY_FORM);
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      if (data.dateType) form.dateType.value = data.dateType;
+      if (data.birthDate) form.birthDate.value = data.birthDate;
+      if (data.hourIndex != null) form.hourIndex.value = data.hourIndex;
+      if (data.gender) form.gender.value = data.gender;
+      if (data.leapMonth) form.leapMonth.checked = true;
+      if (data.birthPlace) form.birthPlace.value = data.birthPlace;
+      if (data.activePalmLines && data.activePalmLines.length) {
+        activePalmLines = new Set(data.activePalmLines);
+        document.querySelectorAll(".palm-toggle").forEach(btn => {
+          if (activePalmLines.has(btn.dataset.line)) {
+            btn.classList.add("active");
+          }
+        });
+        renderPalmLineFields();
+        if (data.palmValues) {
+          Object.entries(data.palmValues).forEach(([lineKey, val]) => {
+            const sel = document.getElementById(`palm_${lineKey}`);
+            if (sel) sel.value = val;
+          });
+        }
+      }
+    } catch (e) {
+      console.warn("恢复表单数据失败", e);
+    }
+  }
+
+  /**
+   * 将结果保存到历史记录
+   * @param {Object} payload 请求参数
+   * @param {Object} data 返回数据
+   */
+  function saveToHistory(payload, data) {
+    const history = getHistory();
+    const title = `${payload.birthDate} · ${payload.gender} · ${form.hourIndex.options[payload.hourIndex].text.split(" ")[0]}`;
+    const item = {
+      id: Date.now(),
+      title: title,
+      time: new Date().toLocaleString("zh-CN"),
+      payload: payload,
+      data: data
+    };
+    history.unshift(item);
+    if (history.length > HISTORY_MAX) history.length = HISTORY_MAX;
+    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+    renderHistoryList();
+  }
+
+  /**
+   * 获取历史记录
+   * @returns {Array} 历史记录数组
+   */
+  function getHistory() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /**
+   * 渲染历史记录列表
+   */
+  function renderHistoryList() {
+    const history = getHistory();
+    historyCount.textContent = `${history.length} 条记录`;
+    historyList.innerHTML = "";
+    if (!history.length) {
+      historyList.innerHTML = '<div style="padding:20px;color:var(--muted);text-align:center;font-size:13px;">暂无记录</div>';
+      return;
+    }
+    history.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "history-item";
+      div.innerHTML = `
+        <div class="history-item-info">
+          <div class="history-item-title">${item.title}</div>
+          <div class="history-item-date">${item.time}</div>
+        </div>
+        <span class="history-item-del" title="删除">×</span>
+      `;
+      div.addEventListener("click", (e) => {
+        if (e.target.classList.contains("history-item-del")) return;
+        loadFromHistory(item);
+      });
+      div.querySelector(".history-item-del").addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteHistoryItem(item.id);
+      });
+      historyList.appendChild(div);
+    });
+  }
+
+  /**
+   * 从历史记录加载
+   * @param {Object} item 历史记录项
+   */
+  function loadFromHistory(item) {
+    const p = item.payload;
+    if (p.dateType) form.dateType.value = p.dateType;
+    if (p.birthDate) form.birthDate.value = p.birthDate;
+    if (p.hourIndex != null) form.hourIndex.value = p.hourIndex;
+    if (p.gender) form.gender.value = p.gender;
+    if (p.leapMonth) form.leapMonth.checked = true;
+    if (p.birthPlace) form.birthPlace.value = p.birthPlace;
+    if (p.activePalmLines && p.activePalmLines.length) {
+      activePalmLines = new Set(p.activePalmLines);
+      document.querySelectorAll(".palm-toggle").forEach(btn => {
+        btn.classList.toggle("active", activePalmLines.has(btn.dataset.line));
+      });
+      renderPalmLineFields();
+      if (p.palmValues) {
+        Object.entries(p.palmValues).forEach(([lineKey, val]) => {
+          const sel = document.getElementById(`palm_${lineKey}`);
+          if (sel) sel.value = val;
+        });
+      }
+    }
+    saveFormData();
+    render(item.data);
+    statusEl.textContent = "历史记录";
+    historyList.style.display = "none";
+  }
+
+  /**
+   * 删除单条历史记录
+   * @param {number} id 记录ID
+   */
+  function deleteHistoryItem(id) {
+    let history = getHistory();
+    history = history.filter(item => item.id !== id);
+    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+    renderHistoryList();
+  }
+
+  /**
+   * 切换历史记录面板显示
+   */
+  function toggleHistory() {
+    const visible = historyList.style.display !== "none";
+    historyList.style.display = visible ? "none" : "block";
+    historyToggle.textContent = visible ? "查看记录" : "收起记录";
+  }
+
+  // 监听所有表单字段变化，自动保存
+  form.addEventListener("change", saveFormData);
+  form.addEventListener("input", saveFormData);
+
+  initPalmSelector();
+  restoreFormData();
+  renderHistoryList();
+
+  historyToggle.addEventListener("click", toggleHistory);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     button.disabled = true;
     statusEl.textContent = "排盘与解读中";
     result.className = "panel empty";
-    result.textContent = "正在调用本地 skill 和 DeepSeek...";
+    result.innerHTML = '<div class="bagua-wrap"><div class="bagua"></div><div class="bagua-hint">正在排盘与手相互证…</div></div>';
 
     const formData = new FormData(form);
+    const palmValues = {};
+    Array.from(activePalmLines).forEach(lineKey => {
+      const sel = document.getElementById(`palm_${lineKey}`);
+      if (sel) palmValues[lineKey] = sel.value;
+    });
     const payload = {
       dateType: formData.get("dateType"),
       birthDate: formData.get("birthDate"),
@@ -396,7 +965,9 @@
       gender: formData.get("gender"),
       leapMonth: formData.get("leapMonth") === "on",
       birthPlace: formData.get("birthPlace"),
-      palmDescription: formData.get("palmDescription")
+      palmDescription: buildPalmDescription(),
+      activePalmLines: Array.from(activePalmLines),
+      palmValues: palmValues
     };
 
     try {
@@ -411,9 +982,10 @@
       const data = await response.json();
       render(data);
       statusEl.textContent = "已生成";
+      saveToHistory(payload, data);
     } catch (error) {
       result.className = "panel empty error";
-      result.textContent = error.message || "生成失败";
+      result.innerHTML = '<div class="bagua-wrap"><div class="bagua"></div><div class="bagua-hint" style="color:var(--warn)">' + (error.message || "生成失败") + '</div></div>';
       statusEl.textContent = "生成失败";
     } finally {
       button.disabled = false;
