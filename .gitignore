@@ -9,6 +9,13 @@ src/main/resources/application-local.properties
 .cache/
 server.log
 server.err.log
+# 本地启动脚本（含密钥）
+start-local.bat
+start-local.ps1
+# 构建产物
+BOOT-INF/
+# 临时文件
+rebase-todo.txt
 # mingli-master 子目录的 git 元数据和无用文件
 mingli-master/hooks/
 mingli-master/info/
